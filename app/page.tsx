@@ -22,6 +22,7 @@ export default function Login() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include', // IMPORTANT: This allows cookies to be sent/received
         body: JSON.stringify({
           email: email,
           password: password
@@ -30,11 +31,17 @@ export default function Login() {
 
       const data = await response.json();
 
-      if (data.success) {
-        // Store user data in localStorage or context
-        localStorage.setItem('user', JSON.stringify(data.user));
+      if (response.ok && data.success) {
+        // JWT token is automatically stored in cookies (httpOnly, secure)
+        // You can store other user data in localStorage or context if needed
+        if (data.user) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+        }
         localStorage.setItem('isAuthenticated', 'true');
         localStorage.setItem('pharmacy', 'William Pharmacy');
+        
+        // Optionally: Validate the token after login
+        await validateAuth();
         
         // Redirect to dashboard
         router.push('/dashboard');
@@ -46,6 +53,41 @@ export default function Login() {
       console.error('Login error:', err);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Optional: Validate the JWT token on the backend
+  const validateAuth = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/auth/validate', {
+        method: 'GET',
+        credentials: 'include', // Include cookies
+      });
+      
+      if (!response.ok) {
+        console.warn('Token validation failed');
+        // Handle invalid token scenario
+      }
+    } catch (err) {
+      console.error('Token validation error:', err);
+    }
+  };
+
+  // For demo purposes - update the demo credentials section
+  const handleDemoLogin = (role: string) => {
+    switch(role) {
+      case 'pharmacist':
+        setEmail('pharmacist@williampharmacy.com');
+        setPassword('pharmacy2024');
+        break;
+      case 'tech':
+        setEmail('tech@williampharmacy.com');
+        setPassword('tech123');
+        break;
+      case 'admin':
+        setEmail('admin@williampharmacy.com');
+        setPassword('admin2024');
+        break;
     }
   };
 
@@ -90,64 +132,50 @@ export default function Login() {
           <p className="text-lg mb-8 text-teal-50 italic">"Your Health, Our Priority"</p>
           
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-xl">
-            <h2 className="text-2xl font-semibold mb-4">Comprehensive Pharmacy Services</h2>
+            <h2 className="text-2xl font-semibold mb-4">Secure Pharmacy System</h2>
             <p className="text-teal-100 mb-6">
-              Your trusted partner for quality medications, healthcare products, and professional pharmaceutical services.
+              JWT-secured access to pharmacy management system with encrypted authentication.
             </p>
             <div className="space-y-4 text-sm text-teal-100">
               <div className="flex items-center bg-white/5 p-3 rounded-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                Prescription Medications & Dispensing
+                Secure JWT Token Authentication
               </div>
               <div className="flex items-center bg-white/5 p-3 rounded-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Over-the-Counter Medicines
+                HttpOnly Cookies for Security
               </div>
               <div className="flex items-center bg-white/5 p-3 rounded-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Medical Supplies & Equipment
+                Role-Based Access Control
               </div>
               <div className="flex items-center bg-white/5 p-3 rounded-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Health Consultation Services
-              </div>
-              <div className="flex items-center bg-white/5 p-3 rounded-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-3 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Chronic Disease Management
+                24/7 System Monitoring
               </div>
             </div>
           </div>
 
           {/* Contact Info */}
           <div className="mt-8 bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
-            <p className="font-semibold text-lg mb-2">24/7 Emergency Services</p>
-            <p className="text-teal-100 mb-3">Your health never sleeps, neither do we</p>
+            <p className="font-semibold text-lg mb-2">API Security Features</p>
+            <p className="text-teal-100 mb-3">Secure Spring Boot backend with JWT</p>
             <div className="space-y-2">
-              <a href="tel:+254712345678" className="inline-flex items-center px-4 py-3 bg-white/20 rounded-xl hover:bg-white/30 transition-colors duration-200 w-full justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                +254 712 345 678
-              </a>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="text-center bg-white/10 p-2 rounded-lg">
-                  <p className="text-xs text-teal-200">Weekdays</p>
-                  <p className="font-semibold">7:00 AM - 9:00 PM</p>
-                </div>
-                <div className="text-center bg-white/10 p-2 rounded-lg">
-                  <p className="text-xs text-teal-200">Weekends</p>
-                  <p className="font-semibold">8:00 AM - 8:00 PM</p>
-                </div>
+              <div className="text-center bg-white/5 p-3 rounded-lg">
+                <p className="text-xs text-teal-200">Authentication Method</p>
+                <p className="font-semibold">JWT with HttpOnly Cookies</p>
+              </div>
+              <div className="text-center bg-white/5 p-3 rounded-lg">
+                <p className="text-xs text-teal-200">Token Expiry</p>
+                <p className="font-semibold">24 Hours</p>
               </div>
             </div>
           </div>
@@ -181,7 +209,7 @@ export default function Login() {
                 Pharmacy Login
               </h2>
               <p className="mt-3 text-sm text-gray-600">
-                Access the pharmacy management system
+                Secure access to pharmacy management system
               </p>
               <div className="mt-4 flex items-center justify-center">
                 <div className="h-1 w-20 bg-gradient-to-r from-teal-400 to-blue-400 rounded-full"></div>
@@ -219,7 +247,7 @@ export default function Login() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 group-hover:border-teal-400"
-                      placeholder="pharmacist@williampharmacy.co.ke"
+                      placeholder="pharmacist@williampharmacy.com"
                     />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400 group-hover:text-teal-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -247,7 +275,7 @@ export default function Login() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 group-hover:border-teal-400"
-                      placeholder="Enter your secure password"
+                      placeholder="Enter your password"
                     />
                     <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
                       <button
@@ -305,43 +333,39 @@ export default function Login() {
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      Verifying Credentials...
+                      Authenticating...
                     </div>
                   ) : (
                     <div className="flex items-center">
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                       </svg>
-                      Access Pharmacy Dashboard
+                      Secure Login
                     </div>
                   )}
                 </button>
               </div>
 
-              {/* Demo Credentials - Pharmacy Themed */}
+              {/* Demo Credentials - Updated for your Spring Boot API */}
               <div className="p-4 bg-gradient-to-r from-teal-50 to-blue-50 rounded-xl border border-teal-200">
                 <div className="flex items-center mb-2">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <h4 className="text-sm font-medium text-teal-800">Demo Pharmacy Credentials:</h4>
+                  <h4 className="text-sm font-medium text-teal-800">JWT Authentication System</h4>
                 </div>
                 <div className="text-xs text-teal-700 space-y-2">
                   <div className="flex items-center">
                     <div className="w-2 h-2 bg-teal-500 rounded-full mr-2"></div>
-                    <p><span className="font-medium">Pharmacist:</span> pharmacist@williampharmacy.com</p>
+                    <p>Token stored in <span className="font-medium">HttpOnly cookie</span></p>
                   </div>
                   <div className="flex items-center">
                     <div className="w-2 h-2 bg-teal-500 rounded-full mr-2"></div>
-                    <p><span className="font-medium">Password:</span> pharmacy2024</p>
+                    <p>24-hour session expiry</p>
                   </div>
                   <div className="flex items-center">
                     <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                    <p><span className="font-medium">Technician:</span> tech@williampharmacy.com</p>
-                  </div>
-                  <div className="flex items-center">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
-                    <p><span className="font-medium">Password:</span> tech123</p>
+                    <p>Auto cookie management</p>
                   </div>
                 </div>
               </div>
@@ -353,30 +377,21 @@ export default function Login() {
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setEmail('pharmacist@williampharmacy.com');
-                    setPassword('pharmacy2024');
-                  }}
+                  onClick={() => handleDemoLogin('pharmacist')}
                   className="text-xs px-3 py-2 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition-colors border border-teal-200"
                 >
                   Pharmacist
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setEmail('tech@williampharmacy.com');
-                    setPassword('tech123');
-                  }}
+                  onClick={() => handleDemoLogin('tech')}
                   className="text-xs px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200"
                 >
                   Technician
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setEmail('admin@williampharmacy.com');
-                    setPassword('admin2024');
-                  }}
+                  onClick={() => handleDemoLogin('admin')}
                   className="text-xs px-3 py-2 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors border border-purple-200"
                 >
                   Admin
@@ -393,7 +408,7 @@ export default function Login() {
                   </svg>
                   © 2024 William Pharmacy. All rights reserved.
                 </p>
-                <p className="mt-1 text-xs">Certified Pharmacy Management System • NHIF Approved • PCI Compliant</p>
+                <p className="mt-1 text-xs">JWT Secure Authentication • Spring Boot API • PCI Compliant</p>
                 <p className="mt-2 text-xs text-teal-600 font-medium">Your Health, Our Priority • Kizito, Thika Road</p>
               </div>
             </div>

@@ -496,9 +496,8 @@ export default function PharmacySalesDashboard() {
     : salesData;
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      <h1 className="text-3xl font-bold mb-2 text-gray-800">Pharmacy Sales Dashboard</h1>
-      <p className="text-gray-600 mb-6">Manage medication sales and patient records</p>
+    <div className=" bg-gray-50 min-h-screen">
+      <h1 className="text-xl font-bold mb-2 text-gray-800"> Sales </h1>
 
       {/* Bulk Delete Action Bar */}
       {selectedForDelete.size > 0 && (
@@ -549,8 +548,8 @@ export default function PharmacySalesDashboard() {
             onClick={() => setPeriod(p)}
             className={`px-4 py-2 rounded-lg transition-colors duration-200 ${
               activePeriod === p
-                ? "bg-blue-700 text-white"
-                : "bg-blue-600 hover:bg-blue-700 text-white"
+                ? "  underline  text-black line-through font-bold bg-blue-200"
+                : " hover:bg-blue-100 text-black"
             }`}
           >
             {p === "today"
